@@ -90,9 +90,6 @@ temp/
 *.sln
 *.sw?
 
-# Docker
-.dockerignore
-
 # OS generated files
 Thumbs.db
 ehthumbs.db
