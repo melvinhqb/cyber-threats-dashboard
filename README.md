@@ -2,6 +2,22 @@
 
 Dashboard de surveillance des menaces cybernétiques avec interface React et API Node.js.
 
+## 🎓 Contexte
+
+Projet réalisé en dernière année à **CY Tech** (spécialité cybersécurité), dans le cours
+**IA et cybersécurité**. Le cours était organisé comme une entreprise : des tâches successives,
+et des étudiants répartis sur des rôles spécialisés.
+
+L'équipe disposait d'une VM sur laquelle elle a monté une petite chaîne de surveillance :
+
+| Brique | Outil | Rôle |
+|---|---|---|
+| Détection | [Wazuh](https://wazuh.com/) | Surveillance du réseau et des hôtes |
+| Automatisation | [n8n](https://n8n.io/) | Workflows de traitement et de réponse (ex. blocage d'IP avec `ufw`) |
+| Visualisation | **ce dépôt** | Liste des menaces enregistrées, déclenchement du blocage d'une IP |
+
+J'ai pris en charge la création de ce dashboard, développé avec l'aide d'un assistant IA.
+
 ## 🚀 Installation et Configuration
 
 ### Prérequis
@@ -12,7 +28,7 @@ Dashboard de surveillance des menaces cybernétiques avec interface React et API
 
 1. **Créer le fichier `.env`** à la racine du projet :
    ```bash
-   cp .env.example .env  # Si .env.example existe, sinon créer manuellement
+   cp .env.example .env
    ```
 
 2. **Remplir les variables d'environnement** dans le fichier `.env` :
@@ -95,19 +111,30 @@ Le dashboard inclut une fonctionnalité de blocage automatique d'IP via n8n. Pou
 
 ## 🏃‍♂️ Lancement du projet
 
-### Avec Docker Compose (recommandé)
+### Avec les images publiées (recommandé)
+
+Les images sont publiées sur GitHub Container Registry à chaque tag `X.Y.Z` :
+
+- `ghcr.io/melvinhqb/cyber-threats-dashboard-backend`
+- `ghcr.io/melvinhqb/cyber-threats-dashboard-frontend`
 
 ```bash
-# Construire et lancer les services
-docker compose up --build
+docker compose pull
+docker compose up -d
 
-# Ou en arrière-plan
+# Une version précise plutôt que latest
+TAG=0.1.0 docker compose up -d
+```
+
+### En construisant les images localement
+
+```bash
 docker compose up -d --build
 ```
 
 ### Accès aux services
 
-- **Frontend** : http://localhost:5173
+- **Frontend** : http://localhost:8080 (Nginx, qui relaie `/api` vers le backend)
 - **Backend API** : http://localhost:3001
 
 ### Arrêter les services
@@ -119,12 +146,15 @@ docker compose down
 ## 📁 Structure du projet
 
 ```
+├── .github/workflows/
+│   └── images.yml     # Build des images (PR, main) et publication sur ghcr.io (tags)
 ├── backend/           # API Node.js
 │   ├── Dockerfile
 │   ├── package.json
 │   └── server.js
 ├── frontend/          # Interface React/Vite
-│   ├── Dockerfile
+│   ├── Dockerfile     # Build Vite, puis service par Nginx (non root)
+│   ├── nginx.conf
 │   ├── package.json
 │   ├── src/
 │   │   ├── App.jsx
@@ -155,8 +185,16 @@ npm run dev -- --host
 
 ## 🐳 Services Docker
 
-- **backend** : API Node.js sur le port 3001
-- **frontend** : Application React/Vite sur le port 5173
+- **backend** : API Node.js sur le port 3001 (utilisateur non root)
+- **frontend** : application React compilée, servie par Nginx sur le port 8080 (utilisateur non root)
+
+## 🔖 Versions
+
+Créer un tag `X.Y.Z` (sans `v`) publie les images correspondantes :
+
+```bash
+git tag 0.1.0 && git push origin 0.1.0
+```
 
 ## 📊 Fonctionnalités
 
